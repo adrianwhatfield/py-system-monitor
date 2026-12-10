@@ -1,13 +1,15 @@
 import cpu
+import sys
 
 def main():
     cpu.initialise_history()
-    cpu.get_usage()
-    cpu.get_usage()
-    cpu.get_usage()
-    cpu.get_usage()
-    cpu.get_usage()
-    print(cpu.get_history(length = 2, per_core=True))
 
+    try:
+        while True:        
+            cpu.get_usage()
+            print(cpu.get_history(length = 10, per_core=True))
+    except KeyboardInterrupt:
+        sys.exit()
+    
 if __name__ == '__main__':
     main()
