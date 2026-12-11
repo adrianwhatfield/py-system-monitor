@@ -1,5 +1,7 @@
 import cpu
 import sys
+import ram
+import time
 
 def main():
     cpu.initialise_history()
@@ -8,7 +10,16 @@ def main():
         while True: 
             print("CPU Usage")       
             cpu.get_usage()
-            print(cpu.get_history(length = 10, per_core=True))
+            print(cpu.get_history(length = 5, per_core=False))
+
+            print(" ")
+            print("RAM Usage")
+            print("Total:" + str(ram.get_total(format="gb")) + " GB")
+            ram.get_percentage()
+            print(ram.get_history(length = 5))
+
+            print("--------------------------------------------------")
+            time.sleep(1)
     except KeyboardInterrupt:
         sys.exit()
     
