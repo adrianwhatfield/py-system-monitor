@@ -5,7 +5,8 @@ def main():
     cpu.initialise_history()
 
     try:
-        while True:        
+        while True: 
+            print("CPU Usage")       
             cpu.get_usage()
             print(cpu.get_history(length = 10, per_core=True))
     except KeyboardInterrupt:
