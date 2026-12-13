@@ -35,7 +35,7 @@ def get_available(format = "b") -> float:
 
 
 def get_history(length=60) -> list[float]:
-    """Returns a list of the past length number of readings in B, MB, or GB."""
+    """Returns a list of the past length number of readings as a percentage."""
     if not history:
         return []
 
