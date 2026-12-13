@@ -4,29 +4,30 @@ import disk
 
 import time
 import sys
+from textual.app import App, ComposeResult
+from textual.widgets import Footer, Header
 
-def main():
-    cpu.initialise_history()
+class SystemMonitorApp(App):
+    """Textual app to display system information."""
+    BINDINGS = [
+        ("r", "toggle_ram_format", "Toggle RAM format (B, MB, GB)"),
+        ("d", "toggle_disk_format", "Toggle disk format (B, MB, GB, TB)")
+    ]
 
-    try:
-        while True: 
-            print("CPU Usage")       
-            cpu.get_usage()
-            print(cpu.get_history(length = 5, per_core=False))
+    def compose(self) -> ComposeResult:
+        """Create child widgets for the app."""
+        yield Header()
+        yield Footer()
 
-            print(" ")
-            print("RAM Usage")
-            print("Total:" + str(ram.get_total(format="gb")) + " GB")
-            ram.get_percentage()
-            print(ram.get_history(length = 5))
+    def action_toggle_ram_format(self) -> None:
+        """An action to toggle the format ram is displayed in."""
+        pass
 
-            print("Disk Usage")
-            print(str(disk.get_percentage()) + "%")
+    def action_toggle_disk_format(self) -> None:
+        """An action to toggle the format disk is displayed in."""
+        pass
 
-            print("--------------------------------------------------")
-            time.sleep(1)
-    except KeyboardInterrupt:
-        sys.exit()
     
 if __name__ == '__main__':
-    main()
+    app = SystemMonitorApp()
+    app.run()
