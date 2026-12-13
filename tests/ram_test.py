@@ -124,7 +124,7 @@ def test_get_percent(monkeypatch):
 ##########################################################################
 
 def test_get_history_correct(monkeypatch):
-    """Test to assert that get_percentage() returns the correct percentage of available ram."""
+    """Test to assert that get_history() returns the correct history of ram."""
     test_history = [10.0, 20.0, 30.0, 25.0, 20.0]
 
     monkeypatch.setattr(
@@ -136,7 +136,7 @@ def test_get_history_correct(monkeypatch):
     assert ram.get_history(length=3) == [30.0, 25.0, 20.0]
 
 def test_get_history_length_longer_than_history(monkeypatch):
-    """Test to assert that get_percentage() returns the correct percentage of available ram."""
+    """Test to assert that get_history() returns entire history when the length is longer than the recorded history."""
     test_history = [10.0, 20.0, 30.0, 25.0, 20.0]
 
     monkeypatch.setattr(
