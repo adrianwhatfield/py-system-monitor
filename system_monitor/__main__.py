@@ -1,7 +1,9 @@
 import cpu
-import sys
 import ram
+import disk
+
 import time
+import sys
 
 def main():
     cpu.initialise_history()
@@ -17,6 +19,9 @@ def main():
             print("Total:" + str(ram.get_total(format="gb")) + " GB")
             ram.get_percentage()
             print(ram.get_history(length = 5))
+
+            print("Disk Usage")
+            print(str(disk.get_percentage()) + "%")
 
             print("--------------------------------------------------")
             time.sleep(1)

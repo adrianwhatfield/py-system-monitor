@@ -15,7 +15,7 @@ def test_get_total_return_correct(monkeypatch):
         used=8186245120
 
     monkeypatch.setattr(
-        "psutil.virtual_memory", 
+        "psutil.virtual_memory",
         lambda: mock_mem()
     )
 
