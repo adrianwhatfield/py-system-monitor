@@ -4,8 +4,45 @@ import disk
 
 import time
 import sys
+import asyncio
 from textual.app import App, ComposeResult
-from textual.widgets import Footer, Header
+from textual.widgets import Footer, Header, ProgressBar, Digits, Label
+from textual.widget import Widget
+from textual.reactive import reactive
+from textual.containers import VerticalScroll
+from textual import work
+
+class DataDisplay(Widget):
+    """A widget to display the data of a statistic."""
+
+    def __init__(self, statistic):
+        super().__init__()
+        self.statistic = statistic
+
+    def compose(self) -> ComposeResult:
+        yield Label(str(self.statistic))
+        yield ProgressBar(total = 100.0, show_eta=False)
+
+    def update(self, value) -> None:
+        self.query_one(ProgressBar).update(total=100.0, progress=value)
+
+class RamDisplay(Widget):
+    """A widget to display the data of the ram."""
+
+    def compose(self) -> ComposeResult:
+        yield DataDisplay(statistic = "RAM")
+
+    def update(self, value) -> None:
+        self.query_one(DataDisplay).update(value)
+
+class CpuDisplay(Widget):
+    """A widget to display the data of the cpu."""
+
+    def compose(self) -> ComposeResult:
+        yield DataDisplay(statistic = "CPU")
+
+    def update(self, value) -> None:
+        self.query_one(DataDisplay).update(value)
 
 class SystemMonitorApp(App):
     """Textual app to display system information."""
@@ -14,10 +51,37 @@ class SystemMonitorApp(App):
         ("d", "toggle_disk_format", "Toggle disk format (B, MB, GB, TB)")
     ]
 
+    TITLE = "System Monitor"
+
+    CSS = """
+    VerticalScroll {
+        height: 1fr;
+        layout: vertical;
+    }
+
+    DataDisplay, CpuDisplay, RamDisplay {
+        height: auto;
+        min-height: 0;
+        width: 100%
+    }
+    """
+
     def compose(self) -> ComposeResult:
         """Create child widgets for the app."""
         yield Header()
+        yield VerticalScroll(CpuDisplay(), RamDisplay())
         yield Footer()
+
+    def on_mount(self) -> None:
+        cpu.initialise_history()
+        self.set_interval(0.5, self.update_readings)
+
+    def update_readings(self):
+        ram_data = ram.get_percentage()
+        self.query_one(RamDisplay).update(ram_data)
+
+        cpu_data = cpu.get_usage()
+        self.query_one(CpuDisplay).update(cpu_data)
 
     def action_toggle_ram_format(self) -> None:
         """An action to toggle the format ram is displayed in."""
