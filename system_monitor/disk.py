@@ -1,34 +1,28 @@
 import psutil
 
-def get_usage(format = "b") -> float:
-    """Return the total used disk space in B, MB, GB, or TB."""
-    usage = psutil.disk_usage("/")
+class DiskStats:
+    """Class to get disk statistics."""
 
-    match format:
-        case "b":
-            return usage.used
-        case "mb":
-            return usage.used / 1024 / 1024
-        case "gb":
-            return usage.used / 1024 / 1024 / 1024
-        case "tb":
-            return usage.used / 1024 / 1024 / 1024 / 1024
+    def get_usage() -> float:
+        """Return the total used disk space.
+        Returns:
+            float: Usage of disk in bytes.
+        """
+        usage = psutil.disk_usage("/")
+        return usage.used
 
-def get_total(format = "b") -> float:
-    """Return the total disk space in B, MB, GB, or TB."""
-    usage = psutil.disk_usage("/")
+    def get_total() -> float:
+        """Return the total disk space.
+        Returns:
+            float: Total used disk space in bytes.
+        """
+        usage = psutil.disk_usage("/")
+        return usage.total
 
-    match format:
-        case "b":
-            return usage.total
-        case "mb":
-            return usage.total / 1024 / 1024
-        case "gb":
-            return usage.total / 1024 / 1024 / 1024
-        case "tb":
-            return usage.total / 1024 / 1024 / 1024 / 1024
-
-def get_percentage() -> float:
-    """Return the used disk space as a percentage."""
-    usage = psutil.disk_usage("/").percent
-    return usage
+    def get_percentage() -> float:
+        """Return the used disk space as a percentage.
+        Returns:
+            float: Percentage of used disk space.
+        """
+        usage = psutil.disk_usage("/").percent
+        return usage

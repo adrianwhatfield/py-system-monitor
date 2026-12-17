@@ -50,7 +50,7 @@ class DiskDisplay(Widget):
     def compose(self) -> ComposeResult:
         yield Label("Disk")
         yield Label(
-            f"{str(disk.get_usage(format='gb'))} GiB / {str(disk.get_total(format='gb'))} GiB"
+            f"{str(dsk.get_usage())} B / {str(dsk.get_total())} B"
         )
 
 class SystemMonitorApp(App):
@@ -106,5 +106,6 @@ class SystemMonitorApp(App):
 
     
 if __name__ == '__main__':
+    dsk = disk.DiskStats
     app = SystemMonitorApp()
     app.run()
