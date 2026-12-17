@@ -1,45 +1,42 @@
 import psutil
 
-history = []
-
-def get_total(format = "b") -> float:
-    """Returns the total RAM in the system in B, MB, or GB."""
-    value = psutil.virtual_memory()
-    match format:
-        case "b":
-            return value.total
-        case "mb":
-            return value.total / 1024 / 1024
-        case "gb":
-            return value.total / 1024 / 1024 /1024
+class RamStats:
+    """Class to get and store RAM statistics.
+    Attributes:
+        history (list[float]): List of usage percentages."""
 
 
-def get_percentage() -> float:
-    """Returns the current used RAM percentage."""
-    value = psutil.virtual_memory()
-    history.append(value.percent)
-    return value.percent
+    def __init__(self):
+        self.history: list[float] = []
 
 
-def get_available(format = "b") -> float:
-    """Returns the current availabel RAM in B, MB, or GB."""
-    value = psutil.virtual_memory()
-    history
-    match format:
-        case "b":
-            return value.available
-        case "mb":
-            return value.available / 1024 / 1024
-        case "gb":
-            return value.available / 1024 / 1024 /1024
+    @staticmethod
+    def get_total() -> float:
+        """Returns the total RAM in the system."""
+        value = psutil.virtual_memory()
+        return value.total
 
 
-def get_history(length=60) -> list[float]:
-    """Returns a list of the past length number of readings as a percentage."""
-    if not history:
-        return []
+    def get_percentage(self) -> float:
+        """Returns the current used RAM percentage."""
+        value = psutil.virtual_memory()
+        self.history.append(value.percent)
+        return value.percent
 
-    if length > len(history):
-        length = len(history)
 
-    return history[-length:]
+    @staticmethod
+    def get_available() -> float:
+        """Returns the current available RAM."""
+        value = psutil.virtual_memory()
+        return value.available
+
+
+    def get_history(self, length=60) -> list[float]:
+        """Returns a list of the past length number of readings as a percentage."""
+        if not self.history:
+            return []
+
+        if length > len(self.history):
+            length = len(self.history)
+
+        return self.history[-length:]

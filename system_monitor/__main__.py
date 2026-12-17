@@ -48,6 +48,8 @@ class DiskDisplay(Widget):
     """A widget to display disk usage."""
 
     def compose(self) -> ComposeResult:
+        dsk = disk.DiskStats()
+
         yield Label("Disk")
         yield Label(
             f"{str(dsk.get_usage())} B / {str(dsk.get_total())} B"
@@ -90,7 +92,8 @@ class SystemMonitorApp(App):
         self.set_interval(0.5, self.update_readings)
 
     def update_readings(self):
-        ram_data = ram.get_percentage()
+        rm = ram.RamStats()
+        ram_data = rm.get_percentage()
         self.query_one(RamDisplay).update(ram_data)
 
         cpu_data = cpu.get_usage()
@@ -106,6 +109,5 @@ class SystemMonitorApp(App):
 
     
 if __name__ == '__main__':
-    dsk = disk.DiskStats
     app = SystemMonitorApp()
     app.run()
