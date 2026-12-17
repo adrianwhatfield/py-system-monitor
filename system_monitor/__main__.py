@@ -44,6 +44,15 @@ class CpuDisplay(Widget):
     def update(self, value) -> None:
         self.query_one(DataDisplay).update(value)
 
+class DiskDisplay(Widget):
+    """A widget to display disk usage."""
+
+    def compose(self) -> ComposeResult:
+        yield Label("Disk")
+        yield Label(
+            f"{str(disk.get_usage(format='gb'))} GiB / {str(disk.get_total(format='gb'))} GiB"
+        )
+
 class SystemMonitorApp(App):
     """Textual app to display system information."""
     BINDINGS = [
@@ -59,17 +68,21 @@ class SystemMonitorApp(App):
         layout: vertical;
     }
 
-    DataDisplay, CpuDisplay, RamDisplay {
+    DataDisplay, CpuDisplay, RamDisplay, DiskDisplay {
         height: auto;
         min-height: 0;
-        width: 100%
+        width: 100%;
     }
     """
 
     def compose(self) -> ComposeResult:
         """Create child widgets for the app."""
         yield Header()
-        yield VerticalScroll(CpuDisplay(), RamDisplay())
+        yield VerticalScroll(
+            CpuDisplay(),
+            RamDisplay(),
+            DiskDisplay()
+        )
         yield Footer()
 
     def on_mount(self) -> None:
