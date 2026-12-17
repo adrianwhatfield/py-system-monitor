@@ -17,7 +17,7 @@ def test_get_usage_correct_percentage_per_core(monkeypatch):
         "psutil.cpu_count",
         lambda: 4
     )
-    assert cpu.get_usage(per_core=True) == [80.0, 75.0, 85.0, 60.0]
+    assert cpu.CpuStats().get_usage(per_core=True) == [80.0, 75.0, 85.0, 60.0]
 
 def test_get_usage_correct_percentage_average(monkeypatch):
     """Test to assert that get_usage(per_core=False) returns a float which is the average of all of the cores."""
@@ -30,7 +30,7 @@ def test_get_usage_correct_percentage_average(monkeypatch):
         "psutil.cpu_count",
         lambda: 4
     )
-    assert cpu.get_usage(per_core=False) == 75.0
+    assert cpu.CpuStats().get_usage(per_core=False) == 75.0
 
 def test_get_usage_single_core_per_core(monkeypatch):
     """Test to assert that get_usage(per_core=False) returns a float which is the average of all of the cores."""
@@ -43,7 +43,7 @@ def test_get_usage_single_core_per_core(monkeypatch):
         "psutil.cpu_count",
         lambda: 1
     )
-    assert cpu.get_usage(per_core=True) == [80.0]
+    assert cpu.CpuStats().get_usage(per_core=True) == [80.0]
 
 def test_get_usage_single_core_average(monkeypatch):
     """Test to assert that get_usage(per_core=False) returns a float which is the average of all of the cores."""
@@ -56,7 +56,7 @@ def test_get_usage_single_core_average(monkeypatch):
         "psutil.cpu_count",
         lambda: 1
     )
-    assert cpu.get_usage(per_core=False) == 80.0
+    assert cpu.CpuStats().get_usage(per_core=False) == 80.0
 
 def test_get_usage_returns_error_not_list(monkeypatch):
     """Test to assert that get_usage(per_core=False) returns a float which is the average of all of the cores."""
@@ -70,7 +70,7 @@ def test_get_usage_returns_error_not_list(monkeypatch):
         lambda: 4
     )
     with pytest.raises(Exception, match="Readings are not a list."):
-        cpu.get_usage()
+        cpu.CpuStats().get_usage()
 
 def test_get_usage_returns_value_error(monkeypatch):
     """Test to assert that get_usage(per_core=False) returns a float which is the average of all of the cores."""
@@ -84,7 +84,7 @@ def test_get_usage_returns_value_error(monkeypatch):
         lambda: 2
     )
     with pytest.raises(ValueError, match="Reading is out of 0 to 100."):
-        cpu.get_usage()
+        cpu.CpuStats().get_usage()
 
 
 ##########################################################################
@@ -97,7 +97,7 @@ def test_get_cores_return_correct(monkeypatch):
         "psutil.cpu_count",
         lambda: 4
     )
-    assert cpu.get_cores() == 4
+    assert cpu.CpuStats().get_cores() == 4
 
 
 ##########################################################################
@@ -106,13 +106,15 @@ def test_get_cores_return_correct(monkeypatch):
 
 def test_get_history_per_core(monkeypatch):
     """Test to assert that get_history(per_core=True) returns correct values."""
+    c = cpu.CpuStats()
+
     test_history = {
         0: [10.0, 20.0, 30.0],
         1: [30.0, 40.0, 50.0]
     }
 
     monkeypatch.setattr(
-        cpu,
+        c,
         "history",
         test_history
     )
@@ -120,20 +122,22 @@ def test_get_history_per_core(monkeypatch):
         "psutil.cpu_count",
         lambda: 2
     )
-    assert cpu.get_history(length=2, per_core=True) == [
+    assert c.get_history(length=2, per_core=True) == [
         [20.0, 30.0],
         [40.0, 50.0]
     ]
 
 def test_get_history_average(monkeypatch):
     """Test to assert that get_history(per_core=False) returns correct values."""
+    c = cpu.CpuStats()
+
     test_history = {
         0: [10.0, 20.0, 30.0],
         1: [30.0, 40.0, 50.0]
     }
 
     monkeypatch.setattr(
-        cpu,
+        c,
         "history",
         test_history
     )
@@ -141,14 +145,16 @@ def test_get_history_average(monkeypatch):
         "psutil.cpu_count",
         lambda: 2
     )
-    assert cpu.get_history(length=2, per_core=False) == [30.0, 40.0]
+
+    assert c.get_history(length=2, per_core=False) == [30.0, 40.0]
 
 def test_get_history_no_history(monkeypatch):
     """Test to assert that get_history() when no history has been recorded returns an empty list."""
+    c = cpu.CpuStats()
     test_history = {}
 
     monkeypatch.setattr(
-        cpu,
+        c,
         "history",
         test_history
     )
@@ -156,17 +162,18 @@ def test_get_history_no_history(monkeypatch):
         "psutil.cpu_count",
         lambda: 2
     )
-    assert cpu.get_history(length=2, per_core=False) == []
+    assert c.get_history(length=2, per_core=False) == []
 
 def test_get_history_length_longer_than_history(monkeypatch):
     """Test to assert that get_history(per_core=False) returns correct values."""
+    c = cpu.CpuStats()
     test_history = {
         0: [10.0, 20.0, 30.0],
         1: [30.0, 40.0, 50.0]
     }
 
     monkeypatch.setattr(
-        cpu,
+        c,
         "history",
         test_history
     )
@@ -174,4 +181,4 @@ def test_get_history_length_longer_than_history(monkeypatch):
         "psutil.cpu_count",
         lambda: 2
     )
-    assert cpu.get_history(length=5, per_core=False) == [20.0, 30.0, 40.0]
+    assert c.get_history(length=5, per_core=False) == [20.0, 30.0, 40.0]

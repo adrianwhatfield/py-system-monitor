@@ -88,7 +88,6 @@ class SystemMonitorApp(App):
         yield Footer()
 
     def on_mount(self) -> None:
-        cpu.initialise_history()
         self.set_interval(0.5, self.update_readings)
 
     def update_readings(self):
@@ -96,7 +95,8 @@ class SystemMonitorApp(App):
         ram_data = rm.get_percentage()
         self.query_one(RamDisplay).update(ram_data)
 
-        cpu_data = cpu.get_usage()
+        c = cpu.CpuStats()
+        cpu_data = c.get_usage()
         self.query_one(CpuDisplay).update(cpu_data)
 
     def action_toggle_ram_format(self) -> None:
