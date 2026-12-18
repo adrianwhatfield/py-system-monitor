@@ -1,6 +1,7 @@
 import cpu
 import ram
 import disk
+import network
 
 import time
 import sys
@@ -55,6 +56,20 @@ class DiskDisplay(Widget):
             f"{str(dsk.get_usage())} B / {str(dsk.get_total())} B"
         )
 
+class NetworkDisplay(Widget):
+    """A widget for displaying network stats."""
+
+    def compose(self) -> ComposeResult:
+        self.ns = network.NetworkStats()
+
+        yield Label("Network")
+        speed_send, speed_recv = self.ns.get_current_speed()
+        yield Label(f"Send Speed: {str(speed_send)} - Recieve Speed: {str(speed_recv)}")
+
+    def update(self):
+        speed_send, speed_recv = self.ns.get_current_speed()
+        self.query(Label).last().update(f"Send Speed: {str(speed_send)} - Recieve Speed: {str(speed_recv)}")
+
 class SystemMonitorApp(App):
     """Textual app to display system information."""
     BINDINGS = [
@@ -83,7 +98,8 @@ class SystemMonitorApp(App):
         yield VerticalScroll(
             CpuDisplay(),
             RamDisplay(),
-            DiskDisplay()
+            DiskDisplay(),
+            NetworkDisplay()
         )
         yield Footer()
 
@@ -98,6 +114,8 @@ class SystemMonitorApp(App):
         c = cpu.CpuStats()
         cpu_data = c.get_usage()
         self.query_one(CpuDisplay).update(cpu_data)
+
+        self.query_one(NetworkDisplay).update()
 
     def action_toggle_ram_format(self) -> None:
         """An action to toggle the format ram is displayed in."""
